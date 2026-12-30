@@ -1,10 +1,8 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
-from classifier import classify
-from sentiment import get_sentiment
-from opposition import get_opposing_view
+from analyzer import AnalyzerError, analyze_news
 
 app = FastAPI()
 
@@ -17,20 +15,10 @@ class NewsRequest(BaseModel):
 
 @app.post("/analyze")
 def analyze(request: NewsRequest):
-    category = classify(request.text)
-
-    if category == "Unsupported":
-        sentiment = "Not analyzed"
-        opinion = "Only politics and sports news is supported."
-    else:
-        sentiment = get_sentiment(request.text)
-        opinion = get_opposing_view(request.text, category)
-
-    return {
-        "category": category,
-        "sentiment": sentiment,
-        "opinion": opinion,
-    }
+    try:
+        return analyze_news(request.text)
+    except AnalyzerError as error:
+        raise HTTPException(status_code=503, detail=str(error))
 
 
 app.mount("/", StaticFiles(directory="static", html=True), name="static")
