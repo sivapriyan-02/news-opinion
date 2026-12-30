@@ -1,10 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
+  
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>News Insight Analyzer</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="features.css">
 </head>
 <body>
   <main class="container">
@@ -43,6 +45,7 @@
       <div class="actions">
         <button type="button" id="analyzeBtn" class="btn btn-primary">Analyze News</button>
         <button type="button" id="clearBtn" class="btn btn-secondary">Clear</button>
+        <span class="shortcut-hint"><kbd>Ctrl</kbd>+<kbd>Enter</kbd> to analyze</span>
       </div>
 
       <p id="message" class="message" role="status" aria-live="polite" hidden></p>
@@ -76,5 +79,6 @@
   </main>
 
   <script src="script.js"></script>
+  <script src="features.js"></script>
 </body>
 </html>
