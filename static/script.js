@@ -6,6 +6,7 @@ const newsInput = document.getElementById("news");
 const countDisplay = document.getElementById("count");
 
 const analyzeBtn = document.getElementById("analyzeBtn");
+const analyzeBtnLabel = analyzeBtn.querySelector(".btn-label");
 const clearBtn = document.getElementById("clearBtn");
 const messageEl = document.getElementById("message");
 
@@ -87,6 +88,11 @@ async function extractErrorMessage(response) {
 function setLoading(isLoading) {
   analyzeBtn.disabled = isLoading;
   clearBtn.disabled = isLoading;
+  analyzeBtn.classList.toggle("is-loading", isLoading);
+  analyzeBtn.setAttribute("aria-busy", String(isLoading));
+  if (analyzeBtnLabel) {
+    analyzeBtnLabel.textContent = isLoading ? "Analyzing..." : "Analyze News";
+  }
 }
 
 // Text input events
