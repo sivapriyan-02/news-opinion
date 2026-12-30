@@ -13,6 +13,7 @@ const messageEl = document.getElementById("message");
 const resultsEl = document.getElementById("results");
 const categoryEl = document.getElementById("category");
 const sentimentEl = document.getElementById("sentiment");
+const sentimentReasonEl = document.getElementById("sentimentReason");
 const opinionEl = document.getElementById("opinion");
 const disclaimerEl = document.getElementById("disclaimer");
 
@@ -33,8 +34,22 @@ function hideResults() {
   categoryEl.textContent = "";
   sentimentEl.textContent = "";
   delete sentimentEl.dataset.sentiment;
+  sentimentReasonEl.textContent = "";
+  sentimentReasonEl.hidden = true;
   opinionEl.textContent = "";
   disclaimerEl.textContent = DEFAULT_DISCLAIMER;
+}
+
+function splitSentiment(rawSentiment) {
+  const text = String(rawSentiment || "").trim();
+  const match = text.match(/^(.+?)\s*\(([\s\S]*)\)\s*$/);
+  if (!match) {
+    return { label: text, reason: "" };
+  }
+  return {
+    label: match[1].trim(),
+    reason: match[2].trim(),
+  };
 }
 
 function updateCount() {
@@ -48,13 +63,21 @@ function renderResults(data) {
   const sentiment = data.sentiment || "Neutral";
   const opinion = data.opinion ?? data.opposing_view ?? "";
 
+  const { label: sentimentLabel, reason: sentimentReason } = splitSentiment(sentiment);
   categoryEl.textContent = category;
-  sentimentEl.textContent = sentiment;
+  sentimentEl.textContent = sentimentLabel;
 
-  const normalizedSentiment = String(sentiment).trim().toLowerCase();
-  const sentimentMatch = normalizedSentiment.match(/^(positive|negative|neutral)\b/);
-  if (sentimentMatch) {
-    sentimentEl.dataset.sentiment = sentimentMatch[1];
+  if (sentimentReason) {
+    sentimentReasonEl.textContent = sentimentReason;
+    sentimentReasonEl.hidden = false;
+  } else {
+    sentimentReasonEl.textContent = "";
+    sentimentReasonEl.hidden = true;
+  }
+
+  const normalizedSentiment = sentimentLabel.toLowerCase();
+  if (["positive", "negative", "neutral"].includes(normalizedSentiment)) {
+    sentimentEl.dataset.sentiment = normalizedSentiment;
   } else {
     delete sentimentEl.dataset.sentiment;
   }

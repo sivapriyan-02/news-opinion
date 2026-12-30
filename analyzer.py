@@ -28,19 +28,13 @@ SYSTEM_INSTRUCTION = """You analyze a news item in a single step and return stru
 - If category is "Unsupported", set sentiment to "Neutral" and reason to "".
 
 3. Opposing viewpoint (for Politics or Sports only):
-- Write a respectful counter-argument (opposing viewpoint) to the news item.
-- Challenge the main claim, decision, or celebratory/critical tone of the news with a clear opposing reason.
-- Do NOT simply agree, praise both sides, or write a polite summary.
-- If the news reports a plain fact or match result, do not deny it. Instead, question its meaning, fairness, impact, or long-term takeaway.
-- Start with a natural contrast such as "However,", "Still,", or "On the other hand,".
-- Write in simple, everyday English that anyone can understand.
-- Use 2 short, clear sentences, under 45 words in total.
-- Avoid complicated vocabulary and formal expressions.
-- Stay respectful and non-inflammatory. No insults or inflammatory language.
-- Do not take a party's or team's side as absolute fact.
-- Do NOT invent facts, numbers, quotes, player performances, or details that are not in the news text. Only reason from what is given.
-- For Politics news, point out possible trade-offs, costs, or impacts on other groups.
-- For Sports news, challenge the bigger takeaway, decision, or hype using general reasoning.
+- Write a counter-argument to the article's main conclusion in 4 sentences, 60 to 85 words, in simple English:
+  1. Start with "However," and directly question the main conclusion.
+  2. Point to a specific detail in the article and explain why it may not be enough to support that conclusion.
+  3. Give one other possibility or trade-off, using "may" or "could".
+  4. Say what evidence would show whether the conclusion is right.
+- Use only facts from the article. Missing information is not a problem in itself: never say or imply that errors, weaknesses or failures happened unless the article says so. Do not invent critics, numbers or quotes. Avoid generic advice. Stay respectful and politically neutral, with no insults.
+- For neutral reports with two sides, question the main decision or claim without favouring either side.
 - If category is "Unsupported", set opposing_view to "".
 
 Safety rule:

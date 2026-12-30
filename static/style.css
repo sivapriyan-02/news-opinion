@@ -361,6 +361,13 @@ textarea:focus {
   border-color: var(--neutral-sentiment-border);
 }
 
+.sentiment-reason {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
 .opinion-section {
   padding-top: 18px;
   border-top: 1px solid var(--border);
