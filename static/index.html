@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>News Insight Analyzer</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="container">
+    <header class="page-header">
+      <h1>News Insight Analyzer</h1>
+      <p class="subtitle">
+        Analyze politics and sports news to detect category, sentiment, and a balanced opposition viewpoint.
+      </p>
+    </header>
+
+    <section class="card" aria-label="News input">
+      <label class="field-label" for="news">News headline or article</label>
+      <textarea
+        id="news"
+        rows="8"
+        maxlength="5000"
+        placeholder="Type a news headline or paste a complete news article here..."
+      ></textarea>
+      <div class="field-meta">
+        <span class="hint">Politics or Sports news works best.</span>
+        <span id="count" class="char-count">0 / 5000</span>
+      </div>
+
+      <div class="examples-block">
+        <span class="examples-label">Try an example:</span>
+        <div class="examples">
+          <button type="button" class="example">
+            City council plans to ban private cars from the market street
+          </button>
+          <button type="button" class="example">
+            Coach drops senior captain ahead of the final
+          </button>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" id="analyzeBtn" class="btn btn-primary">Analyze News</button>
+        <button type="button" id="clearBtn" class="btn btn-secondary">Clear</button>
+      </div>
+
+      <p id="message" class="message" role="status" aria-live="polite" hidden></p>
+    </section>
+
+    <section id="results" class="card results" aria-live="polite" hidden>
+      <div class="results-header">
+        <h2 class="results-title">Analysis Results</h2>
+      </div>
+
+      <div class="metrics">
+        <div class="metric">
+          <span class="metric-label">Detected Category</span>
+          <span id="category" class="badge badge-category"></span>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Sentiment</span>
+          <span id="sentiment" class="badge badge-sentiment"></span>
+        </div>
+      </div>
+
+      <div class="opinion-section">
+        <h3 class="section-heading">Opposition Viewpoint</h3>
+        <p id="opinion" class="opinion-text"></p>
+      </div>
+
+      <p id="disclaimer" class="disclaimer">
+        Disclaimer: This output is AI-generated to present an alternative viewpoint. It is not factual reporting or professional advice.
+      </p>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
