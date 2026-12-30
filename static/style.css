@@ -1,8 +1,9 @@
 :root {
-  --bg: #f4f7fb;
-  --surface: #ffffff;
-  --surface-subtle: #f8fafc;
-  --border: #e2e8f0;
+  --bg: #eef2ff;
+  --surface: rgba(255, 255, 255, 0.86);
+  --surface-solid: #ffffff;
+  --surface-subtle: rgba(248, 250, 252, 0.88);
+  --border: rgba(226, 232, 240, 0.9);
   --border-strong: #cbd5e1;
   --text: #0f172a;
   --text-secondary: #475569;
@@ -11,7 +12,8 @@
   --accent-hover: #1d4ed8;
   --accent-soft: #eff6ff;
   --accent-border: #bfdbfe;
-  --accent-ring: rgba(37, 99, 235, 0.16);
+  --accent-ring: rgba(37, 99, 235, 0.22);
+  --accent-glow: rgba(124, 58, 237, 0.24);
   --error-bg: #fef2f2;
   --error-border: #fecaca;
   --error-text: #991b1b;
@@ -28,8 +30,9 @@
   --neutral-sentiment-border: #fde047;
   --radius-sm: 8px;
   --radius: 10px;
-  --radius-lg: 14px;
-  --shadow: 0 2px 8px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --radius-lg: 16px;
+  --shadow: 0 12px 32px rgba(30, 41, 59, 0.08), 0 2px 6px rgba(30, 41, 59, 0.04);
+  --shadow-hover: 0 6px 16px rgba(37, 99, 235, 0.28);
 }
 
 *,
@@ -44,7 +47,11 @@
 
 body {
   margin: 0;
-  background-color: var(--bg);
+  min-height: 100vh;
+  background: linear-gradient(125deg, #dbeafe, #e0e7ff, #ede9fe, #c7d2fe, #e9d5ff);
+  background-size: 300% 300%;
+  background-attachment: fixed;
+  animation: gradientShift 16s ease infinite;
   color: var(--text);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-size: 16px;
@@ -53,7 +60,7 @@ body {
 }
 
 .container {
-  max-width: 760px;
+  max-width: 780px;
   margin: 0 auto;
   padding: 44px 20px 60px;
 }
@@ -61,11 +68,12 @@ body {
 .page-header {
   text-align: center;
   margin-bottom: 30px;
+  animation: slideUp 0.55s ease-out both;
 }
 
 .page-header h1 {
   margin: 0 0 10px;
-  font-size: 2.1rem;
+  font-size: 2.15rem;
   font-weight: 700;
   letter-spacing: -0.025em;
   color: var(--text);
@@ -80,7 +88,9 @@ body {
 
 .card {
   background: var(--surface);
-  border: 1px solid var(--border);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.78);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow);
   padding: 28px;
@@ -88,6 +98,10 @@ body {
 
 .card + .card {
   margin-top: 20px;
+}
+
+.input-card {
+  animation: slideUp 0.55s ease-out 0.1s both;
 }
 
 /* Text input */
@@ -101,17 +115,17 @@ body {
 
 textarea {
   width: 100%;
-  min-height: 180px;
+  min-height: 170px;
   padding: 13px 15px;
   font: inherit;
   font-size: 0.96rem;
   line-height: 1.6;
   color: var(--text);
-  background: var(--surface);
+  background: var(--surface-solid);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius);
   resize: vertical;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 textarea::placeholder {
@@ -125,7 +139,7 @@ textarea:hover {
 textarea:focus {
   outline: none;
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-ring);
+  box-shadow: 0 0 0 4px var(--accent-ring), 0 0 18px var(--accent-glow);
 }
 
 .field-meta {
@@ -143,43 +157,49 @@ textarea:focus {
   font-weight: 600;
 }
 
-/* Example prompts */
+/* Example chips */
 .examples-block {
-  margin-top: 18px;
-}
-
-.examples-label {
-  display: block;
-  font-size: 0.85rem;
-  font-weight: 500;
-  color: var(--text-muted);
-  margin-bottom: 8px;
+  margin-top: 16px;
 }
 
 .examples {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
 .example {
+  position: relative;
+  overflow: hidden;
   appearance: none;
-  background: var(--surface-subtle);
+  background: rgba(255, 255, 255, 0.82);
   color: var(--text-secondary);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: 10px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  padding: 6px 13px;
   font: inherit;
-  font-size: 0.92rem;
+  font-size: 0.84rem;
+  line-height: 1.35;
   text-align: left;
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  transition:
+    transform 0.18s ease,
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease,
+    box-shadow 0.18s ease;
 }
 
 .example:hover {
+  transform: translateY(-2px);
   background: var(--accent-soft);
   border-color: var(--accent-border);
   color: var(--accent-hover);
+  box-shadow: 0 4px 10px rgba(37, 99, 235, 0.14);
+}
+
+.example:active {
+  transform: translateY(0);
 }
 
 .example:focus-visible {
@@ -196,6 +216,8 @@ textarea:focus {
 }
 
 .btn {
+  position: relative;
+  overflow: hidden;
   appearance: none;
   display: inline-flex;
   align-items: center;
@@ -208,7 +230,21 @@ textarea:focus {
   border-radius: var(--radius-sm);
   border: 1px solid transparent;
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+  white-space: nowrap;
+  transition:
+    transform 0.18s ease,
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(0);
 }
 
 .btn:focus-visible {
@@ -217,7 +253,7 @@ textarea:focus {
 }
 
 .btn:disabled {
-  opacity: 0.65;
+  opacity: 0.7;
   cursor: not-allowed;
 }
 
@@ -230,11 +266,11 @@ textarea:focus {
 .btn-primary:hover:not(:disabled) {
   background: var(--accent-hover);
   border-color: var(--accent-hover);
-  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+  box-shadow: var(--shadow-hover);
 }
 
 .btn-secondary {
-  background: var(--surface);
+  background: var(--surface-solid);
   color: var(--text-secondary);
   border-color: var(--border-strong);
 }
@@ -243,6 +279,22 @@ textarea:focus {
   background: var(--surface-subtle);
   border-color: var(--accent-border);
   color: var(--text);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+}
+
+/* Click ripple effect */
+.ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.45);
+  transform: scale(0);
+  pointer-events: none;
+  animation: rippleEffect 0.55s ease-out forwards;
+}
+
+.btn-secondary .ripple,
+.example .ripple {
+  background: rgba(37, 99, 235, 0.2);
 }
 
 /* Loading spinner inside the Analyze button */
@@ -283,9 +335,9 @@ textarea:focus {
   color: var(--accent-hover);
 }
 
-/* Results */
+/* Results staggered reveal */
 .results:not([hidden]) {
-  animation: fadeIn 0.28s ease-out;
+  animation: slideUp 0.3s ease-out both;
 }
 
 .results-header {
@@ -315,6 +367,14 @@ textarea:focus {
   flex-direction: column;
   align-items: flex-start;
   gap: 8px;
+}
+
+.results:not([hidden]) .metrics .metric:nth-child(1) {
+  animation: slideUp 0.35s ease-out 0.06s both;
+}
+
+.results:not([hidden]) .metrics .metric:nth-child(2) {
+  animation: slideUp 0.35s ease-out 0.14s both;
 }
 
 .metric-label {
@@ -408,6 +468,7 @@ textarea:focus {
   border: 2.5px solid var(--text);
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.3);
   transform: translate(-50%, -50%);
+  transition: left 0.7s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .scale-ticks {
@@ -428,6 +489,10 @@ textarea:focus {
 .opinion-section {
   padding-top: 18px;
   border-top: 1px solid var(--border);
+}
+
+.results:not([hidden]) .opinion-section {
+  animation: fadeIn 0.45s ease-out 0.22s both;
 }
 
 .section-heading {
@@ -451,15 +516,47 @@ textarea:focus {
   color: var(--text-muted);
 }
 
+.results:not([hidden]) .disclaimer {
+  animation: fadeIn 0.35s ease-out 0.3s both;
+}
+
 /* Animations */
-@keyframes fadeIn {
+@keyframes gradientShift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes slideUp {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(16px);
   }
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes rippleEffect {
+  to {
+    transform: scale(1);
+    opacity: 0;
   }
 }
 
@@ -470,12 +567,16 @@ textarea:focus {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .results:not([hidden]) {
+  body {
     animation: none;
+    background-position: 0% 50%;
   }
 
-  .btn-spinner {
-    animation-duration: 1.6s;
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
   }
 }
 
@@ -502,7 +603,12 @@ textarea:focus {
   }
 
   textarea {
-    min-height: 150px;
+    min-height: 145px;
+  }
+
+  .example {
+    font-size: 0.82rem;
+    padding: 6px 11px;
   }
 
   .metrics {

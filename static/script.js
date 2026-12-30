@@ -21,6 +21,35 @@ const sentimentMarkerEl = document.getElementById("sentimentMarker");
 const opinionEl = document.getElementById("opinion");
 const disclaimerEl = document.getElementById("disclaimer");
 
+let markerAnimationFrame = null;
+
+function cancelMarkerAnimation() {
+  if (markerAnimationFrame !== null) {
+    cancelAnimationFrame(markerAnimationFrame);
+    markerAnimationFrame = null;
+  }
+}
+
+function createRipple(button, event) {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (button.disabled) return;
+
+  const rect = button.getBoundingClientRect();
+  const size = Math.max(rect.width, rect.height) * 2;
+  const x = event.clientX || event.clientY ? event.clientX - rect.left : rect.width / 2;
+  const y = event.clientX || event.clientY ? event.clientY - rect.top : rect.height / 2;
+
+  const ripple = document.createElement("span");
+  ripple.className = "ripple";
+  ripple.style.width = `${size}px`;
+  ripple.style.height = `${size}px`;
+  ripple.style.left = `${x - size / 2}px`;
+  ripple.style.top = `${y - size / 2}px`;
+
+  button.appendChild(ripple);
+  ripple.addEventListener("animationend", () => ripple.remove(), { once: true });
+}
+
 function setMessage(text, state = "info") {
   if (!text) {
     messageEl.hidden = true;
@@ -34,6 +63,7 @@ function setMessage(text, state = "info") {
 }
 
 function hideResults() {
+  cancelMarkerAnimation();
   resultsEl.hidden = true;
   categoryEl.textContent = "";
   sentimentEl.textContent = "";
@@ -100,19 +130,38 @@ function renderResults(data) {
     const formattedScore = score > 0 ? `+${score}` : String(score);
     const percent = ((score + 100) / 200) * 100;
 
+    cancelMarkerAnimation();
     sentimentScoreEl.textContent = formattedScore;
-    sentimentMarkerEl.style.left = `${percent}%`;
+    sentimentMarkerEl.style.left = "50%";
     sentimentScaleTrackEl.setAttribute(
       "aria-label",
       `Sentiment score ${formattedScore} on a scale from -100 to +100`
     );
     sentimentScaleEl.hidden = false;
-  } else {
-    sentimentScaleEl.hidden = true;
-    sentimentScoreEl.textContent = "";
-    sentimentMarkerEl.style.left = "50%";
-    sentimentScaleTrackEl.removeAttribute("aria-label");
+
+    opinionEl.textContent = opinion;
+    disclaimerEl.textContent = data.disclaimer || DEFAULT_DISCLAIMER;
+    resultsEl.hidden = false;
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      sentimentMarkerEl.style.left = `${percent}%`;
+    } else {
+      markerAnimationFrame = requestAnimationFrame(() => {
+        markerAnimationFrame = requestAnimationFrame(() => {
+          markerAnimationFrame = null;
+          if (!sentimentScaleEl.hidden) {
+            sentimentMarkerEl.style.left = `${percent}%`;
+          }
+        });
+      });
+    }
+    return;
   }
+
+  sentimentScaleEl.hidden = true;
+  sentimentScoreEl.textContent = "";
+  sentimentMarkerEl.style.left = "50%";
+  sentimentScaleTrackEl.removeAttribute("aria-label");
 
   opinionEl.textContent = opinion;
   disclaimerEl.textContent = data.disclaimer || DEFAULT_DISCLAIMER;
@@ -210,6 +259,11 @@ analyzeBtn.addEventListener("click", async () => {
   } finally {
     setLoading(false);
   }
+});
+
+// Ripple feedback on buttons and example chips
+document.querySelectorAll(".btn, .example").forEach((button) => {
+  button.addEventListener("click", (event) => createRipple(button, event));
 });
 
 // Initialize
