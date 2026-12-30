@@ -14,6 +14,10 @@ const resultsEl = document.getElementById("results");
 const categoryEl = document.getElementById("category");
 const sentimentEl = document.getElementById("sentiment");
 const sentimentReasonEl = document.getElementById("sentimentReason");
+const sentimentScaleEl = document.getElementById("sentimentScale");
+const sentimentScaleTrackEl = document.getElementById("sentimentScaleTrack");
+const sentimentScoreEl = document.getElementById("sentimentScore");
+const sentimentMarkerEl = document.getElementById("sentimentMarker");
 const opinionEl = document.getElementById("opinion");
 const disclaimerEl = document.getElementById("disclaimer");
 
@@ -36,6 +40,10 @@ function hideResults() {
   delete sentimentEl.dataset.sentiment;
   sentimentReasonEl.textContent = "";
   sentimentReasonEl.hidden = true;
+  sentimentScaleEl.hidden = true;
+  sentimentScoreEl.textContent = "";
+  sentimentMarkerEl.style.left = "50%";
+  sentimentScaleTrackEl.removeAttribute("aria-label");
   opinionEl.textContent = "";
   disclaimerEl.textContent = DEFAULT_DISCLAIMER;
 }
@@ -80,6 +88,30 @@ function renderResults(data) {
     sentimentEl.dataset.sentiment = normalizedSentiment;
   } else {
     delete sentimentEl.dataset.sentiment;
+  }
+
+  const hasScore =
+    category !== "Unsupported" &&
+    typeof data.score === "number" &&
+    Number.isFinite(data.score);
+
+  if (hasScore) {
+    const score = Math.max(-100, Math.min(100, Math.round(data.score)));
+    const formattedScore = score > 0 ? `+${score}` : String(score);
+    const percent = ((score + 100) / 200) * 100;
+
+    sentimentScoreEl.textContent = formattedScore;
+    sentimentMarkerEl.style.left = `${percent}%`;
+    sentimentScaleTrackEl.setAttribute(
+      "aria-label",
+      `Sentiment score ${formattedScore} on a scale from -100 to +100`
+    );
+    sentimentScaleEl.hidden = false;
+  } else {
+    sentimentScaleEl.hidden = true;
+    sentimentScoreEl.textContent = "";
+    sentimentMarkerEl.style.left = "50%";
+    sentimentScaleTrackEl.removeAttribute("aria-label");
   }
 
   opinionEl.textContent = opinion;

@@ -1,5 +1,6 @@
 from functools import lru_cache
 import json
+import math
 import os
 import time
 
@@ -22,10 +23,11 @@ SYSTEM_INSTRUCTION = """You analyze a news item in a single step and return stru
 - Use "Unsupported" for any other topic.
 
 2. Sentiment analysis (for Politics or Sports only):
-- Label the tone as "Positive", "Negative", or "Neutral".
+- Return "score": an integer from -100 (very negative) to +100 (very positive), judging the tone of the whole report. Use 0 for plain factual reporting.
+- Label the tone as "Positive", "Negative", or "Neutral" to match the score (-21 or lower: Negative, -20 to 20: Neutral, 21 or higher: Positive).
 - Provide a brief reason under 15 words.
 - Plain factual reporting is "Neutral".
-- If category is "Unsupported", set sentiment to "Neutral" and reason to "".
+- If category is "Unsupported", set sentiment to "Neutral", score to 0, and reason to "".
 
 3. Opposing viewpoint (for Politics or Sports only):
 - Write a counter-argument to the article's main conclusion in 4 sentences, 60 to 85 words, in simple English:
@@ -51,10 +53,11 @@ RESPONSE_SCHEMA = {
             "type": "STRING",
             "enum": ["Positive", "Negative", "Neutral"],
         },
+        "score": {"type": "INTEGER"},
         "reason": {"type": "STRING"},
         "opposing_view": {"type": "STRING"},
     },
-    "required": ["category", "sentiment", "reason", "opposing_view"],
+    "required": ["category", "sentiment", "score", "reason", "opposing_view"],
 }
 
 _client = None
@@ -98,23 +101,42 @@ def _generate(contents, config):
         return response
 
 
+def _clamp_score(raw_score):
+    if isinstance(raw_score, bool) or raw_score is None:
+        raise AnalyzerError("The AI service returned an invalid sentiment score. Please try again.")
+    try:
+        numeric = float(raw_score)
+    except (TypeError, ValueError) as error:
+        raise AnalyzerError("The AI service returned an invalid sentiment score. Please try again.") from error
+    if not math.isfinite(numeric):
+        raise AnalyzerError("The AI service returned an invalid sentiment score. Please try again.")
+    return max(-100, min(100, int(round(numeric))))
+
+
+def _label_from_score(score):
+    if score <= -21:
+        return "Negative"
+    if score >= 21:
+        return "Positive"
+    return "Neutral"
+
+
 def _format_result(data):
     category = str(data.get("category", "")).strip()
     if category not in ("Politics", "Sports", "Unsupported"):
         raise AnalyzerError("The AI service returned an invalid category. Please try again.")
 
     if category == "Unsupported":
-        return (category, UNSUPPORTED_SENTIMENT, UNSUPPORTED_OPINION)
+        return (category, UNSUPPORTED_SENTIMENT, UNSUPPORTED_OPINION, None)
 
-    label = str(data.get("sentiment", "")).strip()
-    if label not in ("Positive", "Negative", "Neutral"):
-        raise AnalyzerError("The AI service returned an invalid sentiment. Please try again.")
+    score = _clamp_score(data.get("score"))
+    label = _label_from_score(score)
 
     reason = str(data.get("reason", "")).strip()
     sentiment = f"{label} ({reason})" if reason else label
 
     opinion = str(data.get("opposing_view", "")).strip() or "No opposing view was generated."
-    return (category, sentiment, opinion)
+    return (category, sentiment, opinion, score)
 
 
 @lru_cache(maxsize=256)
@@ -150,9 +172,10 @@ def _analyze_cached(article):
 
 def analyze_news(article):
     text = article.strip()
-    category, sentiment, opinion = _analyze_cached(text)
+    category, sentiment, opinion, score = _analyze_cached(text)
     return {
         "category": category,
         "sentiment": sentiment,
         "opinion": opinion,
+        "score": score,
     }
