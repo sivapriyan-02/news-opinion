@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>News Insight Analyzer</title>
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=6">
   <link rel="stylesheet" href="features.css?v=2">
 </head>
 <body>
@@ -91,6 +91,22 @@
       <div class="opinion-section">
         <h3 class="section-heading">Opposition Viewpoint</h3>
         <p id="opinion" class="opinion-text"></p>
+        <div class="evidence-section">
+          <button
+            type="button"
+            id="evidenceBtn"
+            class="btn btn-secondary btn-evidence"
+            aria-expanded="false"
+            aria-controls="evidenceBox"
+            hidden
+          >
+            Show evidence
+          </button>
+          <div id="evidenceBox" class="evidence-box" hidden>
+            <span class="evidence-label">Evidence from the analyzed article</span>
+            <p id="evidenceText" class="evidence-text"></p>
+          </div>
+        </div>
       </div>
 
       <p id="disclaimer" class="disclaimer">
@@ -99,7 +115,7 @@
     </section>
   </main>
 
-  <script src="script.js?v=5"></script>
+  <script src="script.js?v=6"></script>
   <script src="features.js?v=2"></script>
 </body>
 </html>

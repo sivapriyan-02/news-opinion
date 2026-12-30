@@ -19,9 +19,14 @@ const sentimentScaleTrackEl = document.getElementById("sentimentScaleTrack");
 const sentimentScoreEl = document.getElementById("sentimentScore");
 const sentimentMarkerEl = document.getElementById("sentimentMarker");
 const opinionEl = document.getElementById("opinion");
+const evidenceBtn = document.getElementById("evidenceBtn");
+const evidenceBox = document.getElementById("evidenceBox");
+const evidenceTextEl = document.getElementById("evidenceText");
 const disclaimerEl = document.getElementById("disclaimer");
 
 let markerAnimationFrame = null;
+let currentAnalyzedText = "";
+let currentEvidence = [];
 
 function cancelMarkerAnimation() {
   if (markerAnimationFrame !== null) {
@@ -62,6 +67,53 @@ function setMessage(text, state = "info") {
   messageEl.hidden = false;
 }
 
+function resetEvidence() {
+  currentAnalyzedText = "";
+  currentEvidence = [];
+  evidenceBtn.hidden = true;
+  evidenceBtn.textContent = "Show evidence";
+  evidenceBtn.setAttribute("aria-expanded", "false");
+  evidenceBox.hidden = true;
+  evidenceTextEl.replaceChildren();
+}
+
+function renderHighlightedEvidence(container, article, evidenceList) {
+  container.replaceChildren();
+  const ranges = [];
+  const seen = new Set();
+
+  for (const item of evidenceList) {
+    if (typeof item !== "string") continue;
+    const sentence = item.trim();
+    if (!sentence || seen.has(sentence)) continue;
+    seen.add(sentence);
+
+    const start = article.indexOf(sentence);
+    if (start !== -1) {
+      ranges.push({ start, end: start + sentence.length });
+    }
+  }
+
+  ranges.sort((a, b) => a.start - b.start || b.end - a.end);
+
+  let cursor = 0;
+  for (const range of ranges) {
+    if (range.start < cursor) continue;
+    if (range.start > cursor) {
+      container.appendChild(document.createTextNode(article.slice(cursor, range.start)));
+    }
+    const mark = document.createElement("mark");
+    mark.className = "evidence-highlight";
+    mark.textContent = article.slice(range.start, range.end);
+    container.appendChild(mark);
+    cursor = range.end;
+  }
+
+  if (cursor < article.length) {
+    container.appendChild(document.createTextNode(article.slice(cursor)));
+  }
+}
+
 function hideResults() {
   cancelMarkerAnimation();
   resultsEl.hidden = true;
@@ -75,6 +127,7 @@ function hideResults() {
   sentimentMarkerEl.style.left = "50%";
   sentimentScaleTrackEl.removeAttribute("aria-label");
   opinionEl.textContent = "";
+  resetEvidence();
   disclaimerEl.textContent = DEFAULT_DISCLAIMER;
 }
 
@@ -96,10 +149,24 @@ function updateCount() {
   countDisplay.classList.toggle("is-near-limit", len >= MAX_TEXT_LENGTH * 0.9);
 }
 
-function renderResults(data) {
+function renderResults(data, analyzedText) {
   const category = data.category || "Unknown";
   const sentiment = data.sentiment || "Neutral";
   const opinion = data.opinion ?? data.opposing_view ?? "";
+  const rawEvidence = Array.isArray(data.evidence) ? data.evidence : [];
+  const validEvidence =
+    category === "Unsupported"
+      ? []
+      : rawEvidence.filter(
+          (item) => typeof item === "string" && item.trim() && analyzedText.includes(item.trim())
+        );
+
+  resetEvidence();
+  if (validEvidence.length > 0) {
+    currentAnalyzedText = analyzedText;
+    currentEvidence = validEvidence;
+    evidenceBtn.hidden = false;
+  }
 
   const { label: sentimentLabel, reason: sentimentReason } = splitSentiment(sentiment);
   categoryEl.textContent = category;
@@ -252,12 +319,29 @@ analyzeBtn.addEventListener("click", async () => {
     }
 
     const data = await response.json();
-    renderResults(data);
+    renderResults(data, text);
     setMessage("");
   } catch (error) {
     setMessage("Could not reach the server. Check that it is running and try again.", "error");
   } finally {
     setLoading(false);
+  }
+});
+
+// Evidence toggle button
+evidenceBtn.addEventListener("click", () => {
+  if (currentEvidence.length === 0) return;
+
+  const isOpen = !evidenceBox.hidden;
+  if (isOpen) {
+    evidenceBox.hidden = true;
+    evidenceBtn.textContent = "Show evidence";
+    evidenceBtn.setAttribute("aria-expanded", "false");
+  } else {
+    renderHighlightedEvidence(evidenceTextEl, currentAnalyzedText, currentEvidence);
+    evidenceBox.hidden = false;
+    evidenceBtn.textContent = "Hide evidence";
+    evidenceBtn.setAttribute("aria-expanded", "true");
   }
 });
 

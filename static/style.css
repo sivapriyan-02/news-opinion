@@ -508,6 +508,53 @@ textarea:focus {
   white-space: pre-wrap;
 }
 
+/* Evidence toggle and highlights */
+.evidence-section {
+  margin-top: 14px;
+}
+
+.btn-evidence {
+  padding: 7px 14px;
+  font-size: 0.86rem;
+}
+
+.evidence-box {
+  margin-top: 12px;
+  padding: 14px 16px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.evidence-box:not([hidden]) {
+  animation: fadeIn 0.25s ease-out both;
+}
+
+.evidence-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.evidence-text {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.65;
+  color: var(--text);
+  white-space: pre-wrap;
+}
+
+.evidence-highlight {
+  background-color: #fef08a;
+  color: #422006;
+  padding: 1px 3px;
+  border-radius: 4px;
+}
+
 .disclaimer {
   margin: 20px 0 0;
   padding-top: 14px;
