@@ -65,7 +65,6 @@ Rules kept across **all** modes:
 - `static/style.css` — Animated blue-to-purple gradient, translucent cards, mode selector, hover lift/ripple, focus glow, spinner, staggered reveals, sliding sentiment marker, evidence highlights, reduced-motion support, and mobile layout.
 - `static/script.js` — Client-side validation, mode selection, `/analyze` fetch call, loading state, click ripples, sentiment label/reason splitting, sliding marker animation, and safe DOM evidence highlighting.
 - `static/features.js`, `static/features.css` — Copy icon buttons (preserving line breaks), `Ctrl+Enter` shortcut, and Recent history panel with sentiment badges.
-- `README.txt` — Plain-text readable copy of the project documentation.
 - `classifier.py`, `sentiment.py`, `opposition.py` — Earlier modular implementation kept for reference (no longer imported by `main.py`).
 
 ## Running Locally
