@@ -207,6 +207,64 @@ textarea:focus {
   outline-offset: 2px;
 }
 
+/* Mode selector */
+.mode-selector-block {
+  margin-top: 20px;
+}
+
+.mode-selector {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 4px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+}
+
+.mode-btn {
+  position: relative;
+  overflow: hidden;
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 7px 16px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition:
+    transform 0.16s ease,
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease,
+    box-shadow 0.16s ease;
+}
+
+.mode-btn:hover:not(:disabled) {
+  color: var(--accent-hover);
+  transform: translateY(-1px);
+}
+
+.mode-btn.is-active {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+}
+
+.mode-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.mode-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
 /* Buttons */
 .actions {
   display: flex;
@@ -293,7 +351,8 @@ textarea:focus {
 }
 
 .btn-secondary .ripple,
-.example .ripple {
+.example .ripple,
+.mode-btn:not(.is-active) .ripple {
   background: rgba(37, 99, 235, 0.2);
 }
 
@@ -660,6 +719,18 @@ textarea:focus {
 
   .metrics {
     grid-template-columns: 1fr;
+  }
+
+  .mode-selector {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .mode-btn {
+    padding: 8px 10px;
+    font-size: 0.86rem;
+    text-align: center;
   }
 
   .actions {

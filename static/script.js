@@ -8,6 +8,7 @@ const countDisplay = document.getElementById("count");
 const analyzeBtn = document.getElementById("analyzeBtn");
 const analyzeBtnLabel = analyzeBtn.querySelector(".btn-label");
 const clearBtn = document.getElementById("clearBtn");
+const modeButtons = document.querySelectorAll(".mode-btn");
 const messageEl = document.getElementById("message");
 
 const resultsEl = document.getElementById("results");
@@ -25,6 +26,7 @@ const evidenceTextEl = document.getElementById("evidenceText");
 const disclaimerEl = document.getElementById("disclaimer");
 
 let markerAnimationFrame = null;
+let selectedMode = "balanced";
 let currentAnalyzedText = "";
 let currentEvidence = [];
 
@@ -259,12 +261,29 @@ async function extractErrorMessage(response) {
 function setLoading(isLoading) {
   analyzeBtn.disabled = isLoading;
   clearBtn.disabled = isLoading;
+  modeButtons.forEach((button) => {
+    button.disabled = isLoading;
+  });
   analyzeBtn.classList.toggle("is-loading", isLoading);
   analyzeBtn.setAttribute("aria-busy", String(isLoading));
   if (analyzeBtnLabel) {
     analyzeBtnLabel.textContent = isLoading ? "Analyzing..." : "Analyze News";
   }
 }
+
+// Opposing view mode selector
+modeButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    const mode = button.dataset.mode;
+    if (!["quick", "balanced", "debate"].includes(mode)) return;
+    selectedMode = mode;
+    modeButtons.forEach((btn) => {
+      const isActive = btn === button;
+      btn.classList.toggle("is-active", isActive);
+      btn.setAttribute("aria-pressed", String(isActive));
+    });
+  });
+});
 
 // Text input events
 newsInput.addEventListener("input", updateCount);
@@ -310,7 +329,7 @@ analyzeBtn.addEventListener("click", async () => {
     const response = await fetch("/analyze", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text }),
+      body: JSON.stringify({ text, mode: selectedMode }),
     });
     if (!response.ok) {
       const errorMessage = await extractErrorMessage(response);
@@ -346,7 +365,7 @@ evidenceBtn.addEventListener("click", () => {
 });
 
 // Ripple feedback on buttons and example chips
-document.querySelectorAll(".btn, .example").forEach((button) => {
+document.querySelectorAll(".btn, .example, .mode-btn").forEach((button) => {
   button.addEventListener("click", (event) => createRipple(button, event));
 });
 

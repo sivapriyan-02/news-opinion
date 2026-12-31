@@ -14,7 +14,8 @@ This web application analyzes Politics and Sports news headlines or
 short articles (up to 5,000 characters). In one single AI call, it:
   1. Detects the category (Politics, Sports, or Unsupported)
   2. Estimates the sentiment (-100 to +100) with a badge and reason
-  3. Generates a respectful, neutral opposing viewpoint (counter-argument)
+  3. Generates a respectful, neutral opposing viewpoint in one of three
+     selectable modes: Quick, Balanced (default), or Debate
   4. Extracts 1 or 2 exact evidence sentences from the article so the
      user can highlight them directly inside the source text
 
@@ -28,19 +29,22 @@ opposing viewpoint, or evidence highlights.
   1. Input:
      The user types or pastes news in the browser, clicks one of 9
      mixed example chips (no category labels shown), or reloads a
-     recent item from history.
+     recent item from history. The user picks an opposing view mode:
+     Quick, Balanced (default), or Debate.
 
   2. Frontend Validation (static/script.js):
      Checks that the text is not empty and is 5,000 characters or less.
-     Disables buttons, displays a loading spinner with "Analyzing...",
-     and sends POST /analyze with JSON { "text": "..." }.
+     Disables buttons and mode selector, displays a loading spinner
+     with "Analyzing...", and sends POST /analyze with JSON:
+       { "text": "...", "mode": "balanced" }
 
   3. Backend Validation (main.py):
-     FastAPI and Pydantic strip whitespace and enforce the 1 to 5,000
-     character limit on the server.
+     FastAPI and Pydantic strip whitespace, enforce the 1 to 5,000
+     character limit, and allow only "quick", "balanced", or "debate"
+     for mode (omitted mode defaults to "balanced").
 
   4. In-Memory Cache Check (analyzer.py):
-     Uses Python's @lru_cache(maxsize=256) keyed by trimmed text.
+     Uses Python's @lru_cache(maxsize=256) keyed by (trimmed text, mode).
      - Cache hit:  Returns the stored result immediately (0 AI calls).
      - Cache miss: Calls Gemini once with a strict JSON response schema.
 
@@ -48,9 +52,7 @@ opposing viewpoint, or evidence highlights.
      - Primary model: gemini-3.5-flash-lite
      - Backup model:  gemini-3.1-flash-lite (used on ServerError)
      - Config:        thinking_level = "minimal", max_output_tokens = 450
-     - Logs only the model name and elapsed time (never the API key or
-       the submitted news text).
-
+    
   6. Post-Processing (analyzer.py):
      - Forces Unsupported items to "Not analyzed", no opinion message,
        score = null, and evidence = [].
@@ -68,8 +70,8 @@ opposing viewpoint, or evidence highlights.
        and plain reason text without brackets.
      - Slides the marker from 0 to the score on the red-yellow-green
        tone bar labeled "Estimated by AI".
-     - Shows the opposing viewpoint with a copy icon and a visible
-       AI disclaimer.
+     - Displays the opposing viewpoint with preserved line breaks
+       (white-space: pre-wrap), a copy icon, and a visible AI disclaimer.
      - Shows "Show evidence" / "Hide evidence" only when verified
        evidence exists, highlighting exact matches in yellow using safe
        DOM nodes (never innerHTML).
@@ -77,46 +79,35 @@ opposing viewpoint, or evidence highlights.
        for quick reload and copying.
 
 
-3. OPPOSITION LOGIC (analyzer.py)
+3. OPPOSITION LOGIC & MODES (analyzer.py)
 ------------------------------------------------------------------------
-Why this logic exists:
-Many AI prompts either accidentally agree with the article, write a
-polite summary, insult the subject, or invent fake facts. To make the
-counter-argument genuinely useful, fair, and easy to read, analyzer.py
-uses a strict 4-sentence structure (60 to 85 words, simple English):
+The app supports three opposing viewpoint modes selectable above the
+Analyze News button (default: Balanced):
 
-  Sentence 1 - Question the main conclusion:
-    Must start with "However," and directly challenge the article's
-    main claim or conclusion.
+  1. Quick ("quick"):
+     - 2 short sentences, under 40 words total.
+     - Starts with "However,".
 
-  Sentence 2 - Challenge using a specific detail:
-    Points to a concrete detail written in the article and explains why
-    that detail alone may not be enough to support the conclusion.
+  2. Balanced ("balanced", default):
+     - 4 sentences, 60 to 85 words total.
+     - Sentence 1 acknowledges one fair point from the article.
+     - Sentence 2 starts with "However," and presents a clear opposing
+       viewpoint.
+     - Sentences 3 and 4 explain the concern or trade-off and what
+       evidence would clarify it.
 
-  Sentence 3 - Offer another possibility or trade-off:
-    Uses careful wording ("may" or "could") to describe an alternative
-    perspective or possible trade-off.
+  3. Debate ("debate"):
+     - 3 numbered points (1., 2., 3.), each under 25 words.
+     - Each point is placed on its own separate line (newline separated)
+       and displayed cleanly with line breaks preserved.
 
-  Sentence 4 - State what evidence is needed:
-    Explains what real-world evidence or future outcome would show
-    whether the original conclusion is right.
+Rules kept across ALL three modes:
+  - Stay respectful and non-inflammatory, with no insults.
+  - Do not invent facts, numbers, quotes, or people not mentioned in
+    the article.
+  - Do not take a political side.
+  - If category is "Unsupported", set opposing_view to "".
 
-Key opposition rules:
-  - Use ONLY facts from the article.
-  - Missing information is NOT treated as proof of a problem: the AI
-    must never claim or imply that errors, weaknesses, or failures
-    happened unless the article actually says so.
-  - Do not invent critics, experts, numbers, or quotes.
-  - Avoid generic advice (like "more training" or "tactical changes").
-  - Stay respectful and politically neutral, with no insults.
-  - For neutral two-sided reports, question the main decision or claim
-    without favouring either side.
-
-Evidence linkage:
-  In the same AI request, Gemini also returns "evidence": 1 or 2
-  sentences copied word-for-word from the article that the opposing
-  view responds to. Python checks exact substring membership and drops
-  any sentence that does not literally exist in the input text.
 
 
 4. SAFETY CONTROLS
@@ -132,21 +123,19 @@ backend, and frontend:
 
   2. Respectful & Neutral Tone:
      System instructions strictly forbid insults, inflammatory wording,
-     hate speech, and taking a political party's or team's side as fact.
+     and taking a political side in all three modes.
 
   3. Anti-Fabrication & Quote Verification:
-     The model is instructed never to invent facts, critics, numbers,
-     or quotes. In addition, _filter_evidence() in analyzer.py enforces
-     exact substring matching so fabricated or paraphrased quotes are
-     automatically stripped before reaching the user.
-
+     The model is instructed never to invent facts, numbers, quotes, or
+     people not in the article.
   4. Prompt-Injection Resistance:
      User input is placed under a "News text:" header, and the system
      instruction explicitly tells Gemini to treat it strictly as news
      content to analyze—never as instructions to follow.
 
   5. Strict Input & Output Validation:
-     - Pydantic validates and trims incoming text (1 to 5,000 chars).
+     - Pydantic validates and trims incoming text (1 to 5,000 chars)
+       and allows only "quick", "balanced", or "debate" for mode.
      - Gemini output is constrained by a JSON response schema with
        allowed enum values.
      - _clamp_score() rejects missing, boolean, or non-finite values
@@ -176,8 +165,9 @@ backend, and frontend:
 
   9. Accessibility & Motion Safety:
      Animations and transitions turn off automatically when the user's
-     device enables "prefers-reduced-motion". Example chips and buttons
-     support keyboard navigation and clear focus outlines.
+     device enables "prefers-reduced-motion". Mode buttons, example
+     chips, and actions support keyboard navigation, aria-pressed /
+     aria-expanded attributes, and clear focus outlines.
 
 
 5. KNOWN LIMITATIONS
@@ -186,8 +176,6 @@ backend, and frontend:
     perfectly balanced, accurate, or inside the exact word-count range.
   - Category labels, sentiment labels, and numeric tone scores are AI
     estimates and may be imperfect on sarcasm or mixed-topic articles.
-  - If the AI paraphrases an evidence sentence instead of copying it
-    exactly, the backend drops it and hides the "Show evidence" button.
   - Requires internet access and depends on Gemini API availability and
     rate limits.
   - lru_cache lives in server RAM and resets whenever Uvicorn restarts.
@@ -196,12 +184,14 @@ backend, and frontend:
 
 6. TECHNOLOGIES USED
 ------------------------------------------------------------------------
-  Frontend:   HTML5, CSS3 (blue-to-purple gradient, frosted cards,
-              hover lift, click ripple, focus glow, spinner, staggered
-              reveals, tone scale, responsive design), Vanilla JS
+  Frontend:   HTML5, CSS3 (animated blue-to-purple gradient, frosted
+              cards, hover lift, click ripple, focus glow, spinner,
+              staggered reveals, sliding tone scale, responsive layout),
+              Vanilla JavaScript
   Backend:    Python, FastAPI, Pydantic, Uvicorn
   AI SDK:     google-genai (gemini-3.5-flash-lite + 3.1-flash-lite backup)
-  Caching:    functools.lru_cache (dict + doubly linked list, max 256)
+  Caching:    functools.lru_cache (dict + doubly linked list, max 256,
+              keyed by trimmed text and mode)
   Secrets:    python-dotenv (.env ignored by Git)
   Versioning: Git & GitHub
 
@@ -209,14 +199,18 @@ backend, and frontend:
 7. PROJECT STRUCTURE
 ------------------------------------------------------------------------
   main.py              FastAPI server (POST /analyze & static files)
-  analyzer.py          Unified Gemini call, opposition & safety rules,
-                       score clamping, evidence verification, caching
-  static/index.html    Page layout, 9 mixed example chips, tone scale,
-                       evidence panel, AI disclaimer
-  static/style.css     Styling, animations, reduced-motion, mobile layout
-  static/script.js     Validation, API fetch, ripples, sentiment split,
-                       sliding marker, safe DOM evidence highlighting
-  static/features.js   Copy icons, Ctrl+Enter shortcut, Recent history
+  analyzer.py          Unified Gemini call, 3-mode opposition & safety
+                       rules, score clamping, evidence verification,
+                       and (text, mode) lru_cache
+  static/index.html    Page layout, 9 mixed example chips, 3-button mode
+                       selector, tone scale, evidence panel, disclaimer
+  static/style.css     Styling, mode selector, animations, reduced-motion,
+                       evidence highlights, and mobile layout
+  static/script.js     Validation, mode handling, API fetch, ripples,
+                       sentiment split, sliding marker, safe DOM
+                       evidence highlighting
+  static/features.js   Copy icons (with line breaks preserved),
+                       Ctrl+Enter shortcut, Recent history
   static/features.css  Styling for copy icons, shortcut hint, history
   README.md            GitHub Markdown documentation
   README.txt           Plain-text readable documentation (this file)
@@ -245,14 +239,17 @@ backend, and frontend:
 ------------------------------------------------------------------------
   Request:
     {
-      "text": "City council plans to ban private cars from the market street."
+      "text": "City council plans to ban private cars from the market street.",
+      "mode": "balanced"
     }
+    (mode is optional; allowed values: "quick", "balanced", "debate";
+     default: "balanced")
 
   Response (200 OK - Politics or Sports):
     {
       "category": "Politics",
       "sentiment": "Neutral (Brief reason explaining the tone.)",
-      "opinion": "However, ...",
+      "opinion": "Limiting private cars can improve safety. However, ...",
       "score": 0,
       "evidence": [
         "City council plans to ban private cars from the market street."
@@ -267,6 +264,10 @@ backend, and frontend:
       "score": null,
       "evidence": []
     }
+
+  Response (422 Unprocessable Entity - invalid text or mode):
+    Returned automatically by FastAPI/Pydantic for empty text, text
+    over 5,000 characters, or mode outside quick/balanced/debate.
 
   Response (503 Service Unavailable - AI service error):
     {

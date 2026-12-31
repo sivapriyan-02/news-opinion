@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>News Insight Analyzer</title>
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="style.css?v=7">
   <link rel="stylesheet" href="features.css?v=2">
 </head>
 <body>
@@ -41,6 +41,15 @@
           <button type="button" class="example">Football league releases schedule for the new season</button>
           <button type="button" class="example">Parliament to discuss new data protection bill next week</button>
           <button type="button" class="example">Star bowler ruled out of series with shoulder injury</button>
+        </div>
+      </div>
+
+      <div class="mode-selector-block">
+        <span class="field-label" id="modeLabel">Opposing view mode</span>
+        <div class="mode-selector" role="group" aria-labelledby="modeLabel">
+          <button type="button" class="mode-btn" data-mode="quick" aria-pressed="false">Quick</button>
+          <button type="button" class="mode-btn is-active" data-mode="balanced" aria-pressed="true">Balanced</button>
+          <button type="button" class="mode-btn" data-mode="debate" aria-pressed="false">Debate</button>
         </div>
       </div>
 
@@ -115,7 +124,7 @@
     </section>
   </main>
 
-  <script src="script.js?v=6"></script>
+  <script src="script.js?v=7"></script>
   <script src="features.js?v=2"></script>
 </body>
 </html>
