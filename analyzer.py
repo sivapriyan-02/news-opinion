@@ -99,7 +99,7 @@ class AnalyzerError(Exception):
 def _get_client():
     global _client
     if _client is None:
-        api_key = os.getenv("GEMINI_API_KEY")
+        api_key = (os.getenv("GEMINI_API_KEY") or "").strip().strip('"').strip("'")
         if not api_key:
             raise AnalyzerError("Server configuration error: Gemini API key is missing.")
         _client = genai.Client(api_key=api_key)
@@ -202,8 +202,25 @@ def _analyze_cached(article, mode):
         response = _generate(contents=f"News text:\n{article}", config=config)
     except AnalyzerError:
         raise
+    except errors.ClientError as error:
+        code = getattr(error, "code", None)
+        status = getattr(error, "status", None)
+        print(f"Analyzer error (ClientError, code={code}, status={status})")
+        if code == 429:
+            raise AnalyzerError("AI rate limit reached. Please wait a minute and try again.") from error
+        if code in (400, 401, 403):
+            raise AnalyzerError(
+                f"AI request was rejected (HTTP {code}). Please check GEMINI_API_KEY in server settings."
+            ) from error
+        if code == 404:
+            raise AnalyzerError("The configured AI model is unavailable (HTTP 404).") from error
+        raise AnalyzerError(
+            "The AI analysis service is temporarily unavailable. Please try again."
+        ) from error
     except Exception as error:
-        print(f"Analyzer error ({type(error).__name__})")
+        code = getattr(error, "code", None)
+        status = getattr(error, "status", None)
+        print(f"Analyzer error ({type(error).__name__}, code={code}, status={status})")
         raise AnalyzerError(
             "The AI analysis service is temporarily unavailable. Please try again."
         ) from error
